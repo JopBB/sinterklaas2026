@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Het Grote Zuurdesem-Examen</title>
+<meta name="claude:search" content="Een Nederlandse Sinterklaas-quiz over zuurdesem brood bakken. Bij elke vraag wordt een plak van een groot brood gesneden en verschijnt de vraag op de plak. Goede antwoorden leveren letters op die samen een hint voor de cadeaulocatie vormen. Rood met broodbruin, speels.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--red:#b01e2c;--red2:#6f101a;--crust:#9a5a28;--crumb:#f3d9a4;--ink:#3b1a0d;--gold:#f6b92e;--ok:#2e8b57;--bad:#c0392b;--wood:#6b3a1e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;height:100%;display:flex;flex-direction:column;overflow:hidden;font-family:"Fredoka",system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff4dc;background:radial-gradient(circle at 50% 15%,var(--red),var(--red2));-webkit-tap-highlight-color:transparent}
+.screen{display:none;flex:1;min-height:0}
+.screen.on{display:flex}
+#intro,#end{flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 24px;gap:14px}
+#quiz{flex-direction:column}
+h1{font-size:clamp(2.1rem,10vw,3rem);line-height:1;margin:0;font-weight:700;text-shadow:0 4px 0 rgba(0,0,0,.25)}
+h2{font-size:2rem;line-height:1.05;margin:0;font-weight:700}
+p{margin:0;font-size:1.1rem;line-height:1.35}
+.rijm{font-style:italic;max-width:22em}
+.klein{font-size:.95rem;opacity:.8}
+.btn{font:inherit;font-weight:700;font-size:1.15rem;padding:13px 28px;border:0;border-radius:999px;background:var(--gold);color:var(--ink);box-shadow:0 5px 0 #b98410;cursor:pointer;margin-top:12px}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b98410}
+.gift{font-size:4.5rem;animation:hop 1.2s ease-in-out infinite}
+.word{font-size:clamp(1.8rem,9vw,2.6rem);font-weight:700;color:var(--gold);letter-spacing:.05em;white-space:pre-wrap;word-break:break-word;text-shadow:0 3px 0 rgba(0,0,0,.3)}
+#top{display:flex;align-items:center;gap:4px;padding-right:8px}
+#slots{flex:1;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:14px 6px 4px}
+#daisy{position:relative;flex:none;width:68px;text-align:center;cursor:pointer;user-select:none;margin-top:6px}
+#daisy svg{width:54px;height:64px;display:block;margin:0 auto;transform-origin:50% 100%}
+.nm{font-size:.8rem;font-weight:700;line-height:1.1}
+.bar{height:8px;border-radius:5px;background:rgba(0,0,0,.35);margin:2px 4px 0;overflow:hidden;border:1px solid rgba(255,255,255,.4)}
+#hbar{display:block;height:100%;width:80%;background:#58c27d;transition:width .25s,background .3s}
+#hbar.ok{background:#e6c84a}#hbar.hungry{background:#f08a3c}#hbar.panic{background:#e0392d}
+#daisy.happy svg{animation:hop2 2s ease-in-out infinite}
+#daisy.hungry svg{animation:wig 1.4s infinite}
+#daisy.panic svg{animation:wig .35s infinite}
+#daisy.sick svg{animation:shake .4s}
+#say{position:absolute;top:100%;right:0;margin-top:8px;width:max-content;max-width:190px;padding:8px 11px;background:#fff8e6;color:var(--ink);font-size:.85rem;line-height:1.25;font-weight:600;text-align:left;border-radius:14px;box-shadow:0 4px 0 rgba(0,0,0,.25);opacity:0;transform:translateY(-6px);transition:.25s;pointer-events:none;z-index:6}
+#say.on{opacity:1;transform:none}
+#say::before{content:"";position:absolute;top:-6px;right:24px;border:6px solid transparent;border-top:0;border-bottom-color:#fff8e6}
+#feed{display:none;position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:20px}
+#feed.on{display:flex}
+.fp{background:var(--crumb);color:var(--ink);border:6px solid var(--crust);border-radius:24px;padding:18px;text-align:center;width:min(100%,360px)}
+.fp h3{margin:0 0 4px;font-size:1.3rem}
+#fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}
+.fd{font:inherit;font-size:1.05rem;padding:14px 6px;border-radius:14px;border:2px solid var(--crust);background:#fff3d6;color:var(--ink);cursor:pointer}
+.fd.ok{background:var(--ok);color:#fff;border-color:#1d6b40}
+.fp .btn{font-size:1rem;padding:9px 20px;margin-top:8px}
+.ol{margin:6px 0 10px;text-align:left}
+.it{position:relative;display:flex;align-items:center;height:46px;margin:0 0 6px;border-radius:12px;border:2px solid var(--crust);background:#fff3d6;font-size:.95rem;line-height:1.1;user-select:none}
+.it>span:last-child{flex:1;padding-right:8px}
+.hd{width:46px;align-self:stretch;display:grid;place-items:center;font-size:1.3rem;color:var(--crust);cursor:grab;touch-action:none}
+.it.drag{z-index:5;background:#fff;box-shadow:0 8px 14px rgba(0,0,0,.3)}
+.it.ok{background:var(--ok);color:#fff;border-color:#1d6b40}
+.it.no{background:var(--bad);color:#fff;border-color:#8c2217}
+@keyframes wig{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+@keyframes hop2{50%{transform:translateY(-3px)}}
+.slot{width:clamp(26px,8vw,40px);height:46px;border-radius:10px;background:rgba(0,0,0,.25);border:2px dashed rgba(255,244,220,.5);display:grid;place-items:center;font-size:1.7rem;font-weight:700}
+.slot.sp{width:14px;border:0;background:none}
+.slot.act{border:2px solid #fff;animation:pulse 1s ease-in-out infinite}
+.slot.got{background:var(--gold);color:var(--ink);border:2px solid #b98410;animation:pop .5s}
+.slot.miss{color:#ff9b8f;border:2px solid #ff9b8f;animation:shake .4s}
+#stage{flex:1;min-height:0;display:flex;overflow:auto;padding:8px 12px;perspective:900px}
+.slice{margin:auto;width:min(100%,430px);color:var(--ink);text-align:center;padding:40px 20px 22px;border:12px solid var(--crust);border-radius:46% 46% 14% 14%/24% 24% 6% 6%;box-shadow:0 10px 0 rgba(0,0,0,.25);background:radial-gradient(circle at 18% 30%,#e8c179 0 4px,transparent 5px),radial-gradient(circle at 80% 62%,#e8c179 0 6px,transparent 7px),radial-gradient(circle at 45% 88%,#e8c179 0 5px,transparent 6px),var(--crumb)}
+.slice.in{animation:fly 1s cubic-bezier(.2,.8,.3,1) both}
+.slice.in>*{animation:fade .3s .75s both}
+.q{font-size:1.2rem;font-weight:600;line-height:1.25;margin:0 0 12px}
+.a{display:block;width:100%;margin:8px 0;padding:11px 14px;border-radius:14px;border:2px solid var(--crust);background:#fff3d6;font:inherit;font-size:1rem;color:var(--ink);text-align:left;cursor:pointer}
+.a:disabled{cursor:default}
+.a.ok{background:var(--ok);color:#fff;border-color:#1d6b40}
+.a.no{background:var(--bad);color:#fff;border-color:#8c2217;animation:shake .4s}
+.fb{margin-top:10px;font-size:.95rem;line-height:1.3}
+.fb b{display:block;font-size:1.15rem}
+.slice .btn{margin-top:6px;font-size:1rem;padding:10px 22px}
+#board{position:relative;flex:none;height:140px;display:flex;align-items:flex-end;padding:0 4vw 22px}
+#board::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(var(--wood),#4a2810)}
+body[data-s=end] #board{display:none}
+.loaf{position:relative;width:100%;height:100px;z-index:1}
+.bread{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 5px 3px rgba(0,0,0,.4));transition:clip-path .35s ease-out}
+.face{position:absolute;top:8%;height:86%;width:32px;margin-left:-16px;border-radius:50%;border:4px solid #8a4a1b;opacity:0;z-index:2;transition:left .35s ease-out,opacity .2s;box-shadow:inset 0 0 8px rgba(120,60,10,.55);background:radial-gradient(circle at 35% 22%,#c99a58 0 2px,transparent 3px),radial-gradient(circle at 62% 50%,#c99a58 0 2.5px,transparent 3.5px),radial-gradient(circle at 38% 78%,#c99a58 0 2px,transparent 3px),radial-gradient(circle at 55% 36%,#c99a58 0 1.5px,transparent 2.5px),radial-gradient(ellipse,#f8e7bd,#ecc98a)}
+.crumb{position:absolute;background:#e8c27c;border-radius:50%;z-index:2;animation:crumb .5s ease-in both}
+.knife{position:absolute;left:0;top:0;width:170px;height:36px;z-index:3;opacity:0;pointer-events:none;filter:drop-shadow(0 4px 3px rgba(0,0,0,.35))}
+.knife.cut{animation:saw 1.1s ease-in-out}
+.fl{position:fixed;z-index:9;font-size:4rem;font-weight:700;color:var(--gold);margin:-.5em 0 0 -.3em;transition:transform .8s cubic-bezier(.5,0,.2,1);pointer-events:none;text-shadow:0 3px 0 rgba(0,0,0,.3)}
+.cf{position:fixed;top:-40px;font-style:normal;animation:fall linear forwards;pointer-events:none;z-index:9}
+@keyframes fly{0%{opacity:0;transform:translate(-25vw,40vh) rotateY(85deg) scale(.2)}15%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes saw{0%{opacity:0;transform:translateY(-70px) rotate(-5deg)}12%{opacity:1;transform:translateY(-40px) rotate(-5deg)}24%{transform:translate(-16px,-10px) rotate(-5deg)}36%{transform:translate(14px,8px) rotate(-5deg)}48%{transform:translate(-16px,26px) rotate(-5deg)}60%{transform:translate(14px,44px) rotate(-5deg)}72%{transform:translate(-12px,62px) rotate(-5deg)}82%{opacity:1;transform:translate(0,64px) rotate(-5deg)}100%{opacity:0;transform:translateY(-60px) rotate(-5deg)}}
+@keyframes crumb{from{opacity:0;transform:translateY(-45px)}to{opacity:1;transform:none}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes pulse{50%{transform:scale(1.08)}}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes hop{50%{transform:translateY(-12px) rotate(-6deg)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body data-s="intro">
+
+<div id="intro" class="screen on">
+  <h1>Het Grote Zuurdesem-Examen</h1>
+  <p>Let ondertussen goed op Daisy, je zuurdesemstarter. Voer haar op tijd (tik op haar), anders gaat ze dood en kun je het examen niet afmaken.</p><p class="klein" id="info"></p>
+  <button class="btn" id="go">Start het examen</button>
+</div>
+
+<div id="quiz" class="screen">
+  <div id="top"><div id="slots"></div><div id="daisy" role="button" aria-label="Voer Daisy"><svg viewBox="0 0 64 76"><rect x="5" y="1" width="54" height="9" rx="4" fill="#f6b92e"/><rect x="8" y="6" width="48" height="66" rx="10" fill="rgba(255,255,255,.16)" stroke="#fff" stroke-width="3"/><rect id="dfill" x="11" y="29" width="42" height="40" rx="7" fill="#f7e7c4"/><g id="dface"></g><path d="M14 16V48" stroke="#fff" stroke-width="3" opacity=".4" stroke-linecap="round"/></svg><div class="nm">Daisy</div><div class="bar"><i id="hbar"></i></div><div id="say"></div></div></div>
+  <div id="stage"></div>
+</div>
+
+<div id="end" class="screen"></div>
+
+<div id="feed"><div class="fp"><h3>Wat krijgt Daisy te eten?</h3><p class="klein">Kies twee dingen. Ze is kieskeurig.</p><div id="fgrid"></div><button class="btn" id="fx">Laat maar</button></div></div>
+
+<div id="board">
+  <div class="loaf" id="loaf">
+    <svg class="bread" id="bread" viewBox="0 0 400 110" preserveAspectRatio="none"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3a64c"/><stop offset=".5" stop-color="#b86f28"/><stop offset="1" stop-color="#6e3512"/></linearGradient><pattern id="dt" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".9" fill="#fff" opacity=".3"/><circle cx="6.5" cy="7" r=".8" fill="#4a2208" opacity=".35"/></pattern><path id="sh" d="M8 100C2 55 50 10 120 9L290 9C355 10 398 55 392 100C300 108 100 108 8 100Z"/><g id="sc"><path d="M92 46Q130 12 176 14Q140 40 92 46Z" fill="#f2d49c"/><path d="M92 46Q130 12 176 14" fill="none" stroke="#6a300d" stroke-width="3.5" stroke-linecap="round"/></g></defs><use href="#sh" fill="url(#cg)"/><use href="#sh" fill="url(#dt)"/><use href="#sh" fill="none" stroke="#5c2a0c" stroke-width="2" opacity=".5"/><ellipse cx="200" cy="22" rx="150" ry="7" fill="#fff" opacity=".13"/><use href="#sc"/><use href="#sc" x="85"/><use href="#sc" x="170"/><g fill="#fff" opacity=".25"><ellipse cx="60" cy="48" rx="12" ry="2.5"/><ellipse cx="300" cy="30" rx="16" ry="2.5"/><ellipse cx="340" cy="64" rx="10" ry="2"/><ellipse cx="210" cy="62" rx="14" ry="2"/></g></svg><div class="face" id="face"></div>
+    <svg class="knife" id="knife" viewBox="0 0 170 36"><defs><linearGradient id="st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f8fa"/><stop offset="1" stop-color="#9aa3ae"/></linearGradient></defs><path d="M2 20L118 5V25H10Z" fill="url(#st)" stroke="#7c848f"/><path d="M12 27H118" stroke="#dfe4e9" stroke-width="5" stroke-dasharray="3 4"/><rect x="116" y="3" width="50" height="23" rx="10" fill="#4a2410"/><circle cx="130" cy="14.5" r="2.4" fill="#d4a24c"/><circle cx="150" cy="14.5" r="2.4" fill="#d4a24c"/></svg>
+  </div>
+</div>
+
+<script>
+// Pas hier de hint aan (spaties mogen). Het aantal vragen = het aantal letters (maximaal 6 met de huidige vragen).
+const HINT = "KEUKEN";
+
+const Q = [
+ {q:"Wat doe je bij je brood als je het in de oven doet?",a:["Water","Meel","Gist"],c:0,u:"Water (stoom) houdt de korst eerst soepel, zodat het brood mooi kan rijzen in de oven."},
+ {q:"Hoe vaak moet je je starter voeden als hij in de koelkast staat?",a:["Minstens 1x per week","Minstens 1x per maand","Minstens 1x per dag"],c:0,u:"In de koelkast eet Daisy langzaam, maar een weekje zonder eten is het maximum."},
+ {q:"Wat moet je doen als je je starter uit de koelkast haalt?",a:["Niks; lekker laten staan","Elke dag voeden","Roeren"],c:1,u:"Op kamertemperatuur is hij actief en hongerig, dus elke dag voeden."},
+ {q:"Wat moet je doen als je brood gebakken is?",a:["Meteen opeten!","1 uur laten afkoelen","3 uur laten afkoelen"],c:2,u:"Binnenin is het nog aan het afbakken. Geduld is de moeilijkste stap!"},
+ {q:"Zet de stappen in de juiste volgorde. Sleep ze met het streepjesicoon.",order:["Starter laten verdubbelen","Brooddeeg maken","Brood vormen","Deeg in koelkast","Insnijden"],u:"Zo hoort het: starter laten verdubbelen, brooddeeg maken, brood vormen, deeg in de koelkast en tot slot insnijden."},
+ {q:"Wat is het verschil tussen bloem en meel?",a:["Bloem is kleurrijk, meel is wit","Bloem is gemaakt van hele graankorrels, meel van een specifiek deel van de korrel","Bloem is gemaakt van gezeefd meel, meel is gemaakt van hele graankorrels"],c:2,u:"Bloem is gezeefd en fijn, meel kan van de hele korrel gemaakt zijn."}
+];
+const GOED=["Krakend goed!","Meesterbakker!","Precies goed gerezen!","Wat een korst van een antwoord!"];
+const FOUT=["Oei, plat brood.","Net niet gerezen.","Aangebrand!","Au, die was zuur."];
+
+const $=s=>document.querySelector(s), sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.random()*a.length|0];
+const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const chars=[...HINT.toUpperCase()], LET=chars.filter(c=>c!==" "), N=Math.min(LET.length,Q.length);
+const stage=$("#stage"), loaf=$("#loaf"), knife=$("#knife"), bread=$("#bread"), face=$("#face");
+const cutAt=k=>0.05+(k+1)*(0.72/N);
+function cutTo(f){
+  bread.style.clipPath=f?"inset(-12px -12px -12px "+f*100+"%)":"none";
+  face.style.left=f*100+"%"; face.style.opacity=f?1:0;
+  if(!f)loaf.querySelectorAll(".crumb").forEach(c=>c.remove());
+  else for(let j=0;j<8;j++){const c=document.createElement("i");c.className="crumb";c.style.left=(f*100-Math.random()*10-1)+"%";c.style.bottom=(-8+Math.random()*10)+"px";c.style.width=c.style.height=(3+Math.random()*4)+"px";c.style.animationDelay=Math.random()*.2+"s";loaf.append(c)}
+}
+let order, i, got, slots, run=0, alive=false, hunger=80, tickT, feeding=false, mix=[], lastMood="", chatT=0, sayT;
+
+$("#info").textContent = N+" plakken, "+N+" vragen, "+N+" letters";
+
+function setScreen(n){
+  document.body.dataset.s=n;
+  document.querySelectorAll(".screen").forEach(e=>e.classList.toggle("on",e.id===n));
+}
+
+function start(){
+  order=shuf([...Q.keys()]).slice(0,N).sort((a,b)=>a-b);
+  i=0; got=[]; slots=[]; run++; initDaisy();
+  const box=$("#slots"); box.innerHTML="";
+  chars.forEach(c=>{const s=document.createElement("span");s.className="slot"+(c===" "?" sp":"");box.append(s);if(c!==" ")slots.push(s)});
+  cutTo(0); stage.innerHTML="";
+  setScreen("quiz"); next();
+}
+
+async function next(){
+  if(i>=N) return end();
+  slots.forEach(s=>s.classList.remove("act")); slots[i].classList.add("act");
+  stage.innerHTML="";
+  const f=cutAt(i), r=run;
+  knife.style.left="calc("+f*100+"% - 60px)";
+  knife.classList.remove("cut"); void knife.getBoundingClientRect(); knife.classList.add("cut");
+  await sleep(800);
+  if(r!==run||!alive)return;
+  cutTo(f);
+  await sleep(250);
+  if(r!==run||!alive)return;
+  show(Q[order[i]]);
+}
+
+function show(q){
+  const s=document.createElement("div"); s.className="slice in";
+  const p=document.createElement("p"); p.className="q"; p.textContent=q.q; s.append(p);
+  if(q.order){stage.append(s);return orderQ(q,s)}
+  const opts=shuf(q.a.map((t,k)=>({t,ok:k===q.c})));
+  const btns=opts.map(o=>{
+    const b=document.createElement("button"); b.className="a"; b.textContent=o.t;
+    b.onclick=()=>answer(o,b,btns,opts,q,s); s.append(b); return b;
+  });
+  stage.append(s);
+}
+
+function answer(o,b,btns,opts,q,s){
+  btns.forEach((x,k)=>{x.disabled=true; if(opts[k].ok)x.classList.add("ok")});
+  const fb=document.createElement("div"); fb.className="fb";
+  if(o.ok){
+    got[i]=true; flyLetter(s,slots[i],LET[i]); vib(30); if(Math.random()<.5)say(pick(JA));
+    fb.innerHTML="<b>"+pick(GOED)+"</b>"+q.u+" Je krijgt de letter <strong>"+LET[i]+"</strong>!";
+  } else {
+    b.classList.add("no"); slots[i].classList.remove("act"); slots[i].classList.add("miss"); slots[i].textContent="✗"; vib([60,40,60]); say(pick(NEE));
+    fb.innerHTML="<b>"+pick(FOUT)+"</b>"+q.u+" Geen letter dit keer.";
+  }
+  const n=document.createElement("button"); n.className="btn";
+  n.textContent=i+1>=N?"Naar de uitslag":"Volgende plak";
+  n.onclick=()=>{i++;next()};
+  s.append(fb,n);
+  setTimeout(()=>n.scrollIntoView({block:"nearest",behavior:"smooth"}),100);
+}
+
+function flyLetter(from,slot,ch){
+  const r=from.getBoundingClientRect(), t=slot.getBoundingClientRect();
+  const cx=r.left+r.width/2, cy=r.top+Math.min(r.height/2,200);
+  const f=document.createElement("div"); f.className="fl"; f.textContent=ch;
+  f.style.left=cx+"px"; f.style.top=cy+"px"; document.body.append(f);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    f.style.transform="translate("+(t.left+t.width/2-cx)+"px,"+(t.top+t.height/2-cy)+"px) scale(.5)";
+  }));
+  setTimeout(()=>{f.remove(); slot.textContent=ch; slot.classList.remove("act"); slot.classList.add("got")},800);
+}
+
+function end(){
+  stopDaisy(); setScreen("end");
+  const n=got.filter(Boolean).length, all=n===N; let k=0;
+  const word=chars.map(c=>c===" "?" ":(got[k++]?c:"_")).join(" ");
+  $("#end").innerHTML=
+    '<div class="gift">'+(all?"🎁":"🥖")+'</div>'+
+    '<h2>'+(all?"Gefeliciteerd, meesterbakker!":"Bijna, bakker!")+'</h2>'+
+    '<p>'+(all?"Het cadeau ligt hier:":"Je hebt "+n+" van de "+N+" letters verdiend. Dit is je hint tot nu toe:")+'</p>'+
+    '<div class="word"></div>'+
+    (all?'<p>Daisy heeft het overleefd. Fijne Sinterklaas! 🎅</p>':'<p class="klein">Een letter krijg je alleen met een goed antwoord.</p>')+
+    '<button class="btn" id="again">'+(all?"Nog een keer":"Probeer opnieuw")+'</button>';
+  $("#end .word").textContent=word;
+  $("#again").onclick=start;
+  if(all){
+    vib([80,40,80,40,160]);
+    for(let j=0;j<36;j++){
+      const e=document.createElement("i"), r=Math.random();
+      e.className="cf"; e.textContent=pick(["🍞","🎁","⭐","🥖","🎉"]);
+      e.style.cssText="left:"+r*100+"vw;font-size:"+(18+r*18)+"px;animation-duration:"+(2.2+r*2)+"s;animation-delay:"+(Math.random()*.9)+"s";
+      document.body.append(e); setTimeout(()=>e.remove(),5500);
+    }
+  }
+}
+
+function orderQ(q,s){
+  const l=document.createElement("div"); l.className="ol";
+  let ks; do{ks=shuf(q.order.map((_,k)=>k))}while(ks.every((v,k)=>v===k));
+  ks.forEach(k=>{const r=document.createElement("div");r.className="it";r.dataset.k=k;r.innerHTML='<span class="hd">☰</span><span></span>';r.lastChild.textContent=q.order[k];l.append(r)});
+  const c=document.createElement("button"); c.className="btn"; c.textContent="Controleer";
+  s.append(l,c); sortable(l);
+  c.onclick=()=>{
+    let ok=true;
+    [...l.children].forEach((r,p)=>{const g=+r.dataset.k===p; if(!g)ok=false; r.classList.add(g?"ok":"no"); r.firstChild.onpointerdown=null});
+    c.remove(); answer({ok:ok},c,[],[],q,s);
+  };
+}
+function sortable(l){
+  [...l.querySelectorAll(".hd")].forEach(h=>{
+    h.onpointerdown=e=>{
+      e.preventDefault(); const it=h.parentNode; let y0=e.clientY;
+      h.setPointerCapture(e.pointerId); it.classList.add("drag");
+      h.onpointermove=ev=>{
+        const st=it.offsetHeight+6; let dy=ev.clientY-y0;
+        while(dy>st/2&&it.nextElementSibling){l.insertBefore(it.nextElementSibling,it);y0+=st;dy-=st}
+        while(dy<-st/2&&it.previousElementSibling){l.insertBefore(it.previousElementSibling,it.nextSibling);y0-=st;dy+=st}
+        it.style.transform="translateY("+dy+"px)";
+      };
+      const up=()=>{h.onpointermove=null;it.style.transform="";it.classList.remove("drag")};
+      h.onpointerup=up; h.onpointercancel=up;
+    };
+  });
+}
+/* ===== Daisy, de starter ===== */
+const JA=["Ha! Jij kent je zuurdesem.","Dat is mijn bakker!","Ik borrel van trots."],
+NEE=["Au, dat voelde zuur.","Mijn bacteriën schamen zich.","Hmm, dat ging mis, hè?","Dramatisch. Ik zeg het maar."],
+YUM=["Mmm, meel en water! Eindelijk.","Nu mag je me weer aankijken.","Dat is pas service. Vijf sterren."],
+CHAT={happy:["Kijk mij eens rijzen!","Ik borrel van geluk.","Jij bent een goede bakker. Meestal."],ok:["Een hapje zou best kunnen.","Ik ben Daisy en ik heb een mening.","Ik zeg niks, maar ik heb trek."],hungry:["Ik rammel! Voer me!","Mijn bacteriën staan in de rij voor eten.","Hallo? Meel? Water? Iemand?"],panic:["HONGER! IK GA DOOD!","Ik zie een wit licht... of is dat meel?!","Voer me, voordat ik dramatisch doodga!"]},
+FOOD=[{n:"Meel",e:"🌾",ok:1},{n:"Water",e:"💧",ok:1},{n:"Suiker",e:"🍬",s:"Suiker?! Ik ben geen snoepje van de Sint."},{n:"Pepernoten",e:"🍪",s:"Pepernoten?! Daar krijg ik buikpijn van."},{n:"Azijn",e:"🍋",s:"Azijn? Ik ben al zuur genoeg, dank je."},{n:"Zout",e:"🧂",s:"Zout! Mijn bacteriën krimpen ervan."}],
+MOUTH={happy:'<path d="M26 62Q32 69 38 62" fill="none" stroke="#3b1a0d" stroke-width="2" stroke-linecap="round"/>',ok:'<path d="M27 64H37" stroke="#3b1a0d" stroke-width="2" stroke-linecap="round"/>',hungry:'<path d="M26 66Q32 60 38 66" fill="none" stroke="#3b1a0d" stroke-width="2" stroke-linecap="round"/>',panic:'<ellipse cx="32" cy="65" rx="4" ry="5" fill="#7a1d1d"/>',dead:'<path d="M27 65H37" stroke="#3b1a0d" stroke-width="2" stroke-linecap="round"/>'},
+FILL={happy:"#f9ecca",ok:"#efdfb5",hungry:"#d8cdb4",panic:"#c2b9a6",dead:"#8f8a7e"};
+const $d=$("#daisy"), $say=$("#say"), $bar=$("#hbar"), $face=$("#dface"), $fill=$("#dfill");
+const mood=()=>!alive?"dead":hunger>=65?"happy":hunger>=35?"ok":hunger>=15?"hungry":"panic";
+function say(t,ms){$say.textContent=t;$say.classList.add("on");clearTimeout(sayT);sayT=setTimeout(()=>$say.classList.remove("on"),ms||3600)}
+function draw(){
+  const m=mood(), r=m==="panic"?4.6:3.2;
+  const eyes=m==="dead"?'<path d="M22 52l6 6M28 52l-6 6M36 52l6 6M42 52l-6 6" stroke="#3b1a0d" stroke-width="2.2" stroke-linecap="round"/>':'<circle cx="25" cy="55" r="'+r+'" fill="#3b1a0d"/><circle cx="39" cy="55" r="'+r+'" fill="#3b1a0d"/><circle cx="26" cy="54" r="1" fill="#fff"/><circle cx="40" cy="54" r="1" fill="#fff"/><circle cx="19" cy="61" r="3" fill="#f58a8a" opacity=".6"/><circle cx="45" cy="61" r="3" fill="#f58a8a" opacity=".6"/>';
+  $face.innerHTML=eyes+MOUTH[m];
+  const h=20+Math.max(0,hunger)*.34;
+  $fill.setAttribute("y",69-h); $fill.setAttribute("height",h); $fill.style.fill=FILL[m];
+  $bar.style.width=Math.max(0,hunger)+"%"; $bar.className=m; $d.className=m;
+}
+function initDaisy(){
+  hunger=80; alive=true; feeding=false; lastMood=""; chatT=0; closeFeed();
+  clearInterval(tickT); tickT=setInterval(tick,250); draw();
+  say("Hoi, ik ben Daisy! Tik op mij om me te voeren.",5000);
+}
+function stopDaisy(){clearInterval(tickT);closeFeed();$say.classList.remove("on")}
+function tick(){
+  if(!alive||feeding||document.hidden)return;
+  hunger-=.56; chatT+=250;
+  if(hunger<=0){hunger=0;return die()}
+  const m=mood();
+  if(m!==lastMood){if(m==="hungry"||m==="panic"){say(pick(CHAT[m]));chatT=0;vib(m==="panic"?[80,40,80]:40)}lastMood=m}
+  if(chatT>16000){chatT=0;say(pick(CHAT[m]))}
+  draw();
+}
+function openFeed(){
+  if(!alive||feeding)return;
+  if(hunger>=80){say("Ik zit nog propvol! Vraag het later nog eens.");return}
+  feeding=true; mix=[];
+  const g=$("#fgrid"); g.innerHTML="";
+  shuf(FOOD).forEach(f=>{const b=document.createElement("button");b.className="fd";b.textContent=f.e+" "+f.n;b.onclick=()=>addFood(f,b);g.append(b)});
+  $("#feed").classList.add("on");
+}
+function closeFeed(){feeding=false;$("#feed").classList.remove("on")}
+function addFood(f,b){
+  if(!f.ok){
+    closeFeed(); hunger=Math.max(0,hunger-18); vib([80,40,80]); say(f.s,4200);
+    $d.classList.add("sick"); setTimeout(()=>$d.classList.remove("sick"),600);
+    if(hunger<=0)return die();
+    draw(); return;
+  }
+  b.disabled=true; b.classList.add("ok"); mix.push(f.n);
+  if(mix.length===2){closeFeed(); hunger=Math.min(100,hunger+40); vib(30); say(pick(YUM)); draw()}
+}
+function die(){
+  alive=false; stopDaisy(); draw(); vib([200,80,200]);
+  setScreen("end");
+  $("#end").innerHTML='<div class="gift">🪦</div><h2>Daisy is niet meer</h2><p>Ze had honger en kreeg te weinig te eten. Ze rees, ze rustte, en nu is ze in de zuurdesemhemel.</p><p class="klein">Zonder levende starter geen brood, en zonder brood geen hint.</p><button class="btn" id="again">Daisy opnieuw laten rijzen</button>';
+  $("#again").onclick=start;
+}
+$d.onclick=openFeed; $("#fx").onclick=closeFeed;
+
+$("#go").onclick=start;
+</script>
+</body>
+</html>
